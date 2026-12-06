@@ -27,10 +27,15 @@ Later releases: bump, commit and tag with `npm version <major|minor|patch> -m "c
 
 ### Automatic changelog and GitHub Releases
 
-[`.github/workflows/changelog.yml`](../.github/workflows/changelog.yml) runs independently on the same version tags. It creates or updates the tag's GitHub Release and commits a cumulative [CHANGELOG.md](../CHANGELOG.md) to the default branch. Notes use GitHub's generated release notes plus any missing merged PRs from the actual ancestor-tag commit range, including bots and unlabelled PRs. Stable releases compare against the previous stable ancestor (not their RC); major, minor and patch entries are nested, with prereleases separate. Handwritten highlights in GitHub Releases survive regeneration; the publisher rereads the tag's Release before merging highlights and recovers concurrent creation without dropping manual notes. Stable releases delegate GitHub's latest selection with `make_latest: legacy` (using server-side release history rather than a stale local tag snapshot); prereleases use `false`. Do not edit CHANGELOG.md directly.
+[`.github/workflows/release.yml`](../.github/workflows/release.yml) runs the `release` job (`needs: publish`) on version tag pushes. It uses `git-cliff` ([`cliff.toml`](../cliff.toml)) to create or update the tag's GitHub Release and, for stable tags, regenerates and commits [CHANGELOG.md](../CHANGELOG.md) to `main` (`docs: update changelog [skip ci]`).
 
-The workflow uses the repository's automatic `github.token` with `contents: write` and `pull-requests: read`; no new secret or npm permission is needed. npm publishing keeps its existing read-only contents/OIDC permissions. Repository rules must allow this workflow token to update CHANGELOG.md on the default branch; protected-branch refusals fail visibly rather than bypassing protection. Concurrent updates retry with fresh file SHAs and tags, without force pushes or cancelling pending tag runs. Notes remain available even if npm publishing fails; their success does not confirm npm publication.
+Entries appear in reverse chronological order with major (`##`), minor (`###`), and patch (`####`) headings, grouped from conventional commits (`feat`, `fix`, `perf`, `refactor`/`revert`, `docs`, `build`, and `Other` fallback). Prerelease commits roll up into the next stable release (`--ignore-tags "-"`). Do not edit `CHANGELOG.md` directly.
 
-After merging the automation, **Actions → Publish changelog → Run workflow** can repair an existing tag's GitHub Release, or use an empty tag to rebuild the changelog from all existing version tags without creating a release. It never bumps a version, pushes a tag, or publishes to npm. A local authenticated preview (`GITHUB_REPOSITORY=championswimmer/pi-context-decisions npm run changelog`, with full local tag history and `gh` authentication) calls GitHub and writes CHANGELOG.md locally but makes no remote mutations; `--publish` is reserved for the authorized workflow/recovery procedure.
+To preview notes locally without mutating remote state:
+
+```sh
+git fetch origin --tags
+npx -y git-cliff --config cliff.toml --unreleased --tag vNEXT_VERSION --strip header
+```
 
 See [AGENTS.md](../AGENTS.md) and `.agents/plans/` for pending contributor handoffs; completed and superseded plans have been removed. [Archived research and live-validation evidence](../.agents/research/README.md) retain historical observations, not pending implementation tasks. `../pi-skill-picker-jev` was a pattern reference, not a dependency. The implemented static snapshot and fail-closed defaults above supersede earlier dynamic/fail-open recommendations.
