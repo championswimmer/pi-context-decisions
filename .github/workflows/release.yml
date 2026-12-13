@@ -140,7 +140,8 @@ jobs:
         if: ${{ !contains(github.ref_name, '-') }}
         run: |
           rm -f RELEASE_NOTES.md
-          git fetch origin main --tags
+          # --force: checkout already created this tag locally; refetching it must not be rejected as a clobber.
+          git fetch --force origin main --tags
           git checkout -B main origin/main
 
       - name: Regenerate CHANGELOG.md (stable releases only)
