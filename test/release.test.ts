@@ -52,7 +52,11 @@ test("release workflow is tag-triggered OIDC trusted publishing without long-liv
   assert.match(workflow, /tags:\s*\n\s*- "v\[0-9\]\+\.\[0-9\]\+\.\[0-9\]\+"/);
   assert.match(workflow, /id-token: write/);
   assert.match(workflow, /npm publish --access public/);
-  assert.doesNotMatch(workflowCode, /pull_request|branches:|NPM_TOKEN|NODE_AUTH_TOKEN|--provenance|contents: write/);
+  assert.doesNotMatch(workflowCode, /pull_request|branches:|NPM_TOKEN|NODE_AUTH_TOKEN|--provenance/);
+  // Only the post-publish release job (GitHub Release + CHANGELOG.md commit) may write contents.
+  const [beforeRelease, releaseJob = ""] = workflowCode.split(/\n  release:\n/);
+  assert.doesNotMatch(beforeRelease, /contents: write/);
+  assert.match(releaseJob, /needs: publish/);
   assert.match(workflowCode, /package-manager-cache: false/);
   assert.doesNotMatch(workflowCode, /cache: npm/);
   assert.match(workflow, /npm@\^11\.5\.1/);

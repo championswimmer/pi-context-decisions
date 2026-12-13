@@ -81,4 +81,5 @@ Confirm the bump type (`major`, `minor`, or `patch`) with the user if not explic
 ## Failure handling
 
 - Never guess or blindly re-bump after a failure. Inspect logs with `gh run view <run-id> --log-failed`, quote the failing command/stderr, and state what already completed (e.g., tag pushed to GitHub, npm publish failed).
+- Trusted publisher configurations created after Sep 3, 2026 default to staged publishing only, and a new configuration expires unless its first successful publish happens within 2 days.
 - If `npm publish` fails with an authorization or `"staged only"` error, verify the npmjs.com Trusted Publisher matches `championswimmer/pi-context-decisions` + `release.yml` + no environment + **"Allow npm publish"** ticked, then re-run the failed workflow run via `gh run rerun <run-id> --failed`.
