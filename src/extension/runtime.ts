@@ -16,6 +16,7 @@ import { createJsonFileStorageAdapter, createSettingsStore, ConcurrencyConflictE
 import type { ContextDecisionsSettings, ContextDecisionsSettingsSchema, FlatContextDecisionsSettings } from "../settings.ts";
 import { contextSettingsToFlat, createDecisionsSettingsStore, defaultSettings, flatToContextSettings, loadSettings, parseSettings, saveSettings, SettingsError } from "../settings.ts";
 import { SKILL_SCORE_ENTRY } from "./skill-state.ts";
+import { createAlwaysSkillDetector } from "./always-skills.ts";
 import { registerCommands } from "./commands.ts";
 import { advertisedSkillNames, skillNamesFromSection } from "./skill-state.ts";
 import type { Controller, ExtensionDependencies, ExtensionHost, LastDecision } from "./contracts.ts";
@@ -56,6 +57,8 @@ export function registerContextDecisions(pi: ExtensionHost, deps: ExtensionDepen
   let pendingSkillScores: { branchLeaf: string | null; picks: Map<string, { score: number; threshold: number }> } | undefined;
   /** Full Pi skill objects from the latest prompt for inventory and status. */
   let skillRefs = new Map<string, Skill>();
+  /** Frontmatter always-on markers, cached per SKILL.md path. */
+  const alwaysSkills = createAlwaysSkillDetector();
   let toolsStatusShown = false;
   const history = createPastTurnSummaries(pi, () => settings);
   const abortPending = () => { for (const controller of pending) controller.abort(); pending.clear(); };
@@ -314,7 +317,7 @@ export function registerContextDecisions(pi: ExtensionHost, deps: ExtensionDepen
     managerNoticeShown = false;
     resetDecisionLoader(); // a reloaded extension must not touch the previous session's working row
     pendingSkillScores = undefined; history.reset(); abortPending(); generation++; last = undefined; inventorySnapshot = undefined; projectWarnings.clear();
-    scoreCache.clear(); skillRefs = new Map(); toolFilter.reset(true);
+    scoreCache.clear(); alwaysSkills.clear(); skillRefs = new Map(); toolFilter.reset(true);
     await projectWriteQueue;
     await globalAllowlistWriteQueue;
     await writeQueue;
@@ -369,7 +372,9 @@ export function registerContextDecisions(pi: ExtensionHost, deps: ExtensionDepen
         if (!projectWarnings.has(warningKey)) { projectWarnings.add(warningKey); controller.report(ctx, warning, "warning"); }
       }
     }
-    return [...new Set([...current.relevance.pinned, ...allowlistedNames(skills, { global: current.globalAllowlist, project: project.names })])];
+    // Unless always-on skills are opted in to filtering, they are pinned like allowlisted skills.
+    const alwaysOn = current.relevance.filterAlwaysSkills ? [] : await alwaysSkills.names(skills);
+    return [...new Set([...current.relevance.pinned, ...allowlistedNames(skills, { global: current.globalAllowlist, project: project.names }), ...alwaysOn])];
   };
   const cacheKey = (task: string, current: ContextDecisionsSettings, activity: unknown = undefined) =>
     JSON.stringify([task, current.backend, current.decision.maxPromptChars, current.decision.maxDescriptionChars, activity]);

@@ -6,7 +6,7 @@ Run **`/decisions`** to open one **floating dialog** (powered by `pi-extension-s
 
 | Tab | Settings |
 |---|---|
-| **Skills** | **Skill filtering** (`skillFilteringEnabled`), **Skills · Max added per round**, **Skills · Minimum inventory**, **Global** and **Project** always-allowed skill editors, and a refreshable Markdown **Status** viewer (`Inspect…`). |
+| **Skills** | **Skill filtering** (`skillFilteringEnabled`), **Skills · Max added per round**, **Skills · Minimum inventory**, **Skills · Filter always-on skills** (`filterAlwaysSkills`), **Global** and **Project** always-allowed skill editors, and a refreshable Markdown **Status** viewer (`Inspect…`). |
 | **Tools** | Independent **Tool filtering** (`toolFilteringEnabled`), **Mode** (`tools` / `mcp`), **Run picker** cadence, dynamic **Tools · …** / **MCP/exts · …** caps and minimum-candidate gates, **Subagents · Allow inherited tools**, and four global/project tool and MCP-server/extension allowlist editors. |
 | **Decision** | Shared **Decision model** async picker, **Relevance threshold**, **On failure**, **Shard size**, **Concurrency**, **Timeout**, **Prompt size**, **Description size**, and **Footer icons**. |
 | **Lab** | Experimental **Skills · Constant scoring matrix**, **Past turn summaries · Model** (Pi model + thinking-level picker), and **Past turn summaries · Enabled**. |
@@ -77,6 +77,7 @@ Canonical v5 flat settings shape (showing all defaults; `settings.json` on disk 
   "skillFilteringEnabled": true,
   "skillMaxAdded": 12,
   "skillMinCandidates": 8,
+  "filterAlwaysSkills": false,
   "pinnedSkills": [],
   "toolFilteringEnabled": false,
   "toolMode": "tools",

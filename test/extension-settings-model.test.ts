@@ -44,7 +44,7 @@ test("schema defines four peer tabs (Skills, Tools, Decision, Lab) and covers ev
   // Every tab has its expected primary fields.
   assert.deepEqual(
     schema.getFieldsForTab("skills").map((entry) => entry.key),
-    ["skillFilteringEnabled", "skillMaxAdded", "skillMinCandidates", "globalSkillAllowlist", "projectSkillAllowlist", "statusView", "pinnedSkills"],
+    ["skillFilteringEnabled", "skillMaxAdded", "skillMinCandidates", "filterAlwaysSkills", "globalSkillAllowlist", "projectSkillAllowlist", "statusView", "pinnedSkills"],
   );
   assert.deepEqual(
     schema.getFieldsForTab("tools").map((entry) => entry.key),

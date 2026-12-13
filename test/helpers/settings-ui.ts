@@ -33,6 +33,7 @@ const LEGACY_FIELD_MAP: Readonly<Record<string, FieldTarget>> = {
   "relevance.maxSkills": { labels: ["Skills · Max added per round"], kind: "number" },
   "relevance.minCandidates": { labels: ["Skills · Minimum inventory"], kind: "number" },
   "relevance.constantMatrix": { labels: ["Skills · Constant scoring matrix"], kind: "boolean" },
+  "relevance.filterAlwaysSkills": { labels: ["Skills · Filter always-on skills"], kind: "boolean" },
   "tools.enabled": { labels: ["Tool filtering"], kind: "boolean" },
   "tools.mode": { labels: ["Mode"], kind: "enum" },
   "tools.cadence": { labels: ["Run picker"], kind: "enum" },

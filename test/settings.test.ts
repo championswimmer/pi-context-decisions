@@ -478,3 +478,9 @@ test("v4 -> v5 migration preserves empty history model as null and fails closed 
   assert.match(bad.error!, /Invalid relevance\.mode/);
   assert.equal(await readFile(badPath, "utf8"), badJson, "corrupt legacy file is never rewritten");
 });
+
+test("relevance.filterAlwaysSkills defaults off, validates, and round-trips", async () => {
+  assert.equal(parseSettings({}).relevance.filterAlwaysSkills, false);
+  assert.throws(() => parseSettings({ relevance: { filterAlwaysSkills: "yes" } }));
+  assert.equal(parseSettings({ relevance: { filterAlwaysSkills: true } }).relevance.filterAlwaysSkills, true);
+});
