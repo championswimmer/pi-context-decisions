@@ -33,6 +33,11 @@ export interface RelevanceSettings {
   /** Experimental: score the entire invocable inventory, including advertised skills. */
   constantMatrix: boolean;
   enabled: boolean;
+  /**
+   * Off (default): skills whose frontmatter marks them always-on (`metadata.openclaw.always: true`
+   * or `alwaysApply: true`) are always advertised and never scored. On: they are scored like others.
+   */
+  filterAlwaysSkills: boolean;
   /** Cap on newly advertised skills, not tools or entire tool groups. */
   maxSkills: number;
   /** Automatic skill picking starts at eight skills by default (tool gating starts at zero). */
@@ -86,6 +91,7 @@ export type FlatContextDecisionsSettings = {
   skillFilteringEnabled: boolean;
   skillMaxAdded: number;
   skillMinCandidates: number;
+  filterAlwaysSkills: boolean;
   pinnedSkills: string[];
   toolFilteringEnabled: boolean;
   toolMode: ToolFilterMode;
@@ -175,7 +181,7 @@ export function defaultSettings(): ContextDecisionsSettings {
     decision: defaultDecisionSettings(),
     tools: defaultToolSettings(),
     history: { enabled: false, model: "", thinkingLevel: "off" },
-    relevance: { enabled: true, constantMatrix: false, maxSkills: 12, minCandidates: 8, pinned: [] },
+    relevance: { enabled: true, constantMatrix: false, filterAlwaysSkills: false, maxSkills: 12, minCandidates: 8, pinned: [] },
   };
 }
 
@@ -426,6 +432,7 @@ export function parseLegacySettingsObject(
   }
   if (skill.enabled !== undefined) result.relevance.enabled = boolean(skill.enabled, "relevance.enabled");
   if (skill.constantMatrix !== undefined) result.relevance.constantMatrix = boolean(skill.constantMatrix, "relevance.constantMatrix");
+  if (skill.filterAlwaysSkills !== undefined) result.relevance.filterAlwaysSkills = boolean(skill.filterAlwaysSkills, "relevance.filterAlwaysSkills");
   if (tool.allowSubagentInheritedTools !== undefined) {
     result.tools.allowSubagentInheritedTools = boolean(tool.allowSubagentInheritedTools, "tools.allowSubagentInheritedTools");
   }
@@ -558,6 +565,7 @@ export function flatToContextSettings(
     relevance: {
       enabled: flat.skillFilteringEnabled,
       constantMatrix: flat.constantMatrix,
+      filterAlwaysSkills: flat.filterAlwaysSkills,
       maxSkills: flat.skillMaxAdded,
       minCandidates: flat.skillMinCandidates,
       pinned: [...flat.pinnedSkills],
@@ -591,6 +599,7 @@ export function contextSettingsToFlat(settings: ContextDecisionsSettings): FlatC
     skillFilteringEnabled: settings.relevance.enabled,
     skillMaxAdded: settings.relevance.maxSkills,
     skillMinCandidates: settings.relevance.minCandidates,
+    filterAlwaysSkills: settings.relevance.filterAlwaysSkills,
     pinnedSkills: [...settings.relevance.pinned],
     toolFilteringEnabled: settings.tools.enabled,
     toolMode: settings.tools.mode,
@@ -692,6 +701,12 @@ export function createContextDecisionsSettingsSchema(uiHooks?: SettingsUiHooks) 
         min: 0,
         max: 1000,
         default: 8,
+      }),
+      filterAlwaysSkills: field.boolean<FlatContextDecisionsSettings>({
+        tab: "skills",
+        label: "Skills · Filter always-on skills",
+        description: "Off (default): skills whose SKILL.md frontmatter marks them always-on (metadata.openclaw.always: true, or alwaysApply: true) are always advertised and never scored. On: the decision model scores them like any other skill.",
+        default: false,
       }),
       globalSkillAllowlist: makeAllowlistField(
         "skills",

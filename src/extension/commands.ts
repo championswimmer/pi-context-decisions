@@ -317,6 +317,7 @@ async function statusLines(controller: Controller, ctx: CommandContext, env?: Re
     `Skills: ${r.enabled ? "on" : "off"} · picker prompt`,
     `  Limits: max ${r.maxSkills} added per round · minimum inventory ${r.minCandidates}`,
     `  Always allowed: global ${settings.globalAllowlist.length}, project ${project?.names.length ?? 0}`,
+    `  Always-on skills (frontmatter): ${r.filterAlwaysSkills ? "filtered like other skills" : "always advertised"}`,
     "  Additive advertisements; explicit skill access is unchanged.",
     ...lastStatusLines(controller.getLastDecision(), settings),
     "",
@@ -388,6 +389,7 @@ async function statusMarkdown(
     `- **Status**: **${r.enabled ? "on" : "off"}** · picker \`prompt\``,
     `- **Limits**: max \`${r.maxSkills}\` added per round · minimum inventory \`${r.minCandidates}\``,
     `- **Always allowed**: global \`${globalAllow.names.length}\`, project \`${project ? project.names.length : "n/a"}\``,
+    `- **Always-on skills (frontmatter)**: ${r.filterAlwaysSkills ? "**filtered** like other skills" : "**always advertised**"}`,
     "- Additive advertisements; explicit skill access is unchanged.",
     ...lastStatusMarkdown(controller.getLastDecision(), settings),
   );

@@ -1,7 +1,7 @@
 // Native skill selection exercised through runtime hooks with a branch-aware Pi stand-in.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { BeforeAgentStartEvent, Skill } from "@earendil-works/pi-coding-agent";
@@ -20,13 +20,20 @@ const makeSkills = (): Skill[] => Array.from({ length: 6 }, (_, i) => ({
   name: `skill-${i}`, description: `Description ${i}`, filePath: `/private/${i}/SKILL.md`, baseDir: `/private/${i}`,
   sourceInfo: { path: `/private/${i}/SKILL.md`, source: "fixture", scope: "user", origin: "top-level" }, disableModelInvocation: false,
 }));
-async function setup(t: { after(fn: () => Promise<void>): void }, options: { relevance?: Partial<RelevanceSettings>; decision?: Partial<DecisionSettings>; pins?: string[]; tools?: string[]; unconfigured?: boolean; fail?: boolean; historyEnabled?: boolean } = {}) {
+async function setup(t: { after(fn: () => Promise<void>): void }, options: { relevance?: Partial<RelevanceSettings>; decision?: Partial<DecisionSettings>; pins?: string[]; tools?: string[]; unconfigured?: boolean; fail?: boolean; historyEnabled?: boolean; alwaysOn?: Record<number, string> } = {}) {
   const root = await mkdtemp(join(tmpdir(), "native-skill-")); t.after(() => rm(root, { recursive: true, force: true }));
   const path = join(root, "settings.json"); const base = defaultSettings();
   await saveSettings({ ...base, history: { ...base.history, enabled: !!options.historyEnabled }, backend: options.unconfigured ? null : { backend: "pi", provider: "fixture", id: "classifier" }, globalAllowlist: options.pins ?? [], decision: { ...base.decision, ...options.decision }, relevance: { ...base.relevance, minCandidates: 0, maxSkills: 2, ...options.relevance } }, path);
   if (options.pins?.length) await saveGlobalAllowlist(path, { skills: options.pins });
   const sim = simHost(new SimSession(), options.tools);
-  const inventory = makeSkills(); const requests: DecisionRequest[] = []; const messages: string[] = [];
+  const inventory = makeSkills();
+  for (const [index, frontmatter] of Object.entries(options.alwaysOn ?? {})) {
+    const dir = join(root, `skill-${index}`); await mkdir(dir);
+    const filePath = join(dir, "SKILL.md");
+    await writeFile(filePath, `---\nname: skill-${index}\ndescription: Description ${index}\n${frontmatter}\n---\nBody\n`);
+    Object.assign(inventory[Number(index)], { filePath, baseDir: dir });
+  }
+  const requests: DecisionRequest[] = []; const messages: string[] = [];
   const behavior: { fail: boolean; gate?: Promise<void>; allowlistGate?: Promise<void> } = { fail: !!options.fail };
   registerContextDecisions(sim.pi, { settingsPath: path, env: {}, report(_ctx, message) { messages.push(message); },
     async loadProjectAllowlist() { if (behavior.allowlistGate) await behavior.allowlistGate; return { names: [], tools: [], mcpServers: [], warnings: [] }; },
@@ -244,4 +251,16 @@ test("only bounded previous final reply is supplied to next prompt scoring", asy
   const state = h.requests.at(-1)!.state;
   assert.equal((state.previousReply as { text: string }).text.length, 2000);
   assert.doesNotMatch(JSON.stringify(state), /SECRET_THINKING/);
+});
+
+test("frontmatter always-on skills are advertised without scoring by default", async (t) => {
+  const h = await setup(t, { alwaysOn: { 4: "metadata:\n  openclaw:\n    always: true", 5: "alwaysApply: true", 3: "alwaysApply: \"true\"" } });
+  assert.deepEqual(await h.start("first"), ["skill-0", "skill-1", "skill-4", "skill-5"]);
+  assert.deepEqual(h.scored(), ["skill-0", "skill-1", "skill-2", "skill-3"]);
+});
+
+test("filterAlwaysSkills scores frontmatter always-on skills like any other skill", async (t) => {
+  const h = await setup(t, { relevance: { filterAlwaysSkills: true }, alwaysOn: { 4: "metadata: {\"openclaw\": {\"always\": true}}" } });
+  assert.deepEqual(await h.start("first"), ["skill-0", "skill-1"]);
+  assert.deepEqual(h.scored(), ["skill-0", "skill-1", "skill-2", "skill-3", "skill-4", "skill-5"]);
 });

@@ -100,7 +100,7 @@ The usual loop is unchanged: **task → model → tool → result → model → 
 
 A **skill** is reusable guidance the coding model can load; the picker advertises its description, not its full instructions. Tools can be picked individually, or as whole **MCP-server or extension tool groups**.
 
-For example: “Review this code” might add a review skill. Later, “Prepare a release” can add a release skill **without removing the review skill**. Choices only grow along the current conversation branch. Your always-allowed items skip scoring.
+For example: “Review this code” might add a review skill. Later, “Prepare a release” can add a release skill **without removing the review skill**. Choices only grow along the current conversation branch. Your always-allowed items, and skills whose frontmatter marks them always-on (`metadata.openclaw.always: true` or `alwaysApply: true`), skip scoring unless you turn on **Skills · Filter always-on skills**.
 
 ### 3. Finding a tool does not mean it can run
 
