@@ -1,3 +1,8 @@
+## [6.2.0]
+
+- [#17](https://github.com/championswimmer/pi-context-decisions/pull/17) ci: force-fetch tags before regenerating CHANGELOG.md
+- [#18](https://github.com/championswimmer/pi-context-decisions/pull/18) feat: add compact per-version PR changelogs
+
 ## [6.1.0]
 
 - [#16](https://github.com/championswimmer/pi-context-decisions/pull/16) feat: always advertise skills marked always-on in frontmatter
