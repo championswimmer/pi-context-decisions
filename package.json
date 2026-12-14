@@ -33,7 +33,8 @@
     "dist/",
     "README.md",
     "CHANGELOG.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.txt"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -56,7 +57,8 @@
     "extensions": [
       "./dist/extension.js"
     ],
-    "image": "https://raw.githubusercontent.com/championswimmer/pi-context-decisions/main/assets/banner.png"
+    "image": "https://raw.githubusercontent.com/championswimmer/pi-context-decisions/main/assets/banner.png",
+    "changelogPath": "./CHANGELOG.txt"
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
@@ -65,7 +67,10 @@
     "demo:skills": "node --experimental-strip-types scripts/demo-skill-picker.ts",
     "typecheck": "tsc --noEmit",
     "prepack": "npm run build",
-    "prepublishOnly": "npm run typecheck && npm run build && npm test"
+    "prepublishOnly": "npm run typecheck && npm run build && npm test",
+    "changelog:generate": "node scripts/generate-changelog.mjs --history-only",
+    "changelog:check": "node scripts/generate-changelog.mjs --history-only --check",
+    "version": "node scripts/generate-changelog.mjs && git add CHANGELOG.txt"
   },
   "dependencies": {
     "pi-extension-settings-tui": "^0.5.0"
